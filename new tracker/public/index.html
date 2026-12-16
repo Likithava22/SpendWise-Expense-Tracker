@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpendWise – Log in</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="auth-page">
+  <section class="brand-side">
+    <div class="logo"><i>₹</i> SpendWise</div>
+    <h1>Know where every rupee goes.</h1>
+    <p>Record daily expenses, sort them by category and see your monthly spending at a glance.</p>
+    <ul class="points">
+      <li>Daily, weekly, monthly and yearly graphs</li>
+      <li>Smart insights and category breakdowns</li>
+      <li>Budget tracking and recurring bills</li>
+    </ul>
+  </section>
+  <section class="form-side">
+    <div class="auth-card">
+      <h2 id="formTitle">Log in</h2>
+      <p style="color:var(--muted);margin:0 0 1.2rem">Welcome back. Enter your details to continue.</p>
+      <form id="authForm">
+        <input id="name" placeholder="Full name" hidden>
+        <input id="email" type="email" placeholder="Email address" required>
+        <div class="pw"><input id="password" type="password" placeholder="Password (min 6 characters)" required><button type="button" id="eye">Show</button></div>
+        <button id="submitBtn" type="submit">Log in</button>
+      </form>
+      <p class="msg" id="msg"></p>
+      <button class="ghost" id="toggle">New here? Create an account</button>
+    </div>
+  </section>
+</div>
+<script src="api.js"></script>
+<script>
+  if (localStorage.getItem('token')) location.href = '/dashboard.html';
+  let registering = false;
+  document.getElementById('eye').onclick = e => { const p = document.getElementById('password'); const show = p.type === 'password'; p.type = show ? 'text' : 'password'; e.target.textContent = show ? 'Hide' : 'Show'; };
+  const $ = id => document.getElementById(id);
+  $('toggle').onclick = () => {
+    registering = !registering;
+    $('name').hidden = !registering; $('name').required = registering;
+    $('formTitle').textContent = $('submitBtn').textContent = registering ? 'Create account' : 'Log in';
+    $('toggle').textContent = registering ? 'Have an account? Log in' : 'New here? Create an account';
+    $('msg').textContent = '';
+  };
+  $('authForm').onsubmit = async e => {
+    e.preventDefault();
+    const body = { name: $('name').value, email: $('email').value, password: $('password').value };
+    try {
+      if (registering) {
+        const r = await api('/register', 'POST', body);
+        $('toggle').click(); $('msg').className = 'msg ok'; $('msg').textContent = r.message;
+      } else {
+        const r = await api('/login', 'POST', body);
+        localStorage.setItem('token', r.token); localStorage.setItem('name', r.user.name);
+        location.href = '/dashboard.html';
+      }
+    } catch (err) { $('msg').className = 'msg'; $('msg').textContent = err.message; }
+  };
+</script>
+</body>
+</html>

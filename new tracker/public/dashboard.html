@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpendWise</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo"><i>₹</i> SpendWise</div>
+    <a href="#dashboard"><span class="ic">▦</span>Dashboard</a>
+    <a href="#expenses"><span class="ic">＋</span>Expenses</a>
+    <a href="#weekly"><span class="ic">▤</span>Weekly Tracker</a>
+    <a href="#monthly"><span class="ic">◔</span>Monthly Report</a>
+    <a href="#yearly"><span class="ic">▥</span>Yearly Report</a>
+    <a href="#recurring"><span class="ic">⟳</span>Recurring</a>
+    <a href="#profile"><span class="ic">☺</span>Profile</a>
+    <button id="logout" class="bottom">Log out</button>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div><h1 id="hello">Hi</h1><p id="sub"></p></div>
+      <a href="#expenses"><button>+ Add expense</button></a>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="page-dashboard">
+      <div class="stats">
+        <div class="stat"><span>Total spent</span><b id="total">₹0</b></div>
+        <div class="stat"><span>This month</span><b id="month">₹0</b></div>
+        <div class="stat"><span>Budget left</span><b id="budgetLeft">–</b></div>
+        <div class="stat"><span>Daily average (this month)</span><b id="avg">₹0</b></div>
+      </div>
+      <div class="card"><h2>Monthly budget</h2><div class="budget-track"><div id="budgetFill"></div></div><small id="budgetText">Set a monthly budget in Profile.</small></div>
+      <div class="grid2b">
+        <div class="card"><h2>This week vs last week</h2><div class="chart-box"><canvas id="weekChart"></canvas></div></div>
+        <div class="card"><h2>This month by category</h2><div class="chart-box"><canvas id="pieChart"></canvas></div></div>
+      </div>
+      <div class="card"><h2>Insights</h2><ul class="insights" id="insights"></ul></div>
+    </section>
+
+    <!-- EXPENSES -->
+    <section id="page-expenses" hidden>
+      <div class="grid2">
+        <div class="card">
+          <h2 id="formTitle">Add expense</h2>
+          <form id="expForm">
+            <input id="title" placeholder="What did you spend on?" required>
+            <div class="stepper"><button type="button" class="ghost" id="minus">−</button><input id="amount" type="number" min="1" step="1" placeholder="Amount (₹)" required><button type="button" class="ghost" id="plus">+</button></div>
+            <small>+ / − changes the amount by ₹100</small>
+            <select id="category" required></select>
+            <input id="date" type="date" required>
+            <input id="note" placeholder="Note (optional)">
+            <button id="saveBtn">Add expense</button>
+            <button type="button" class="ghost" id="cancelEdit" hidden>Cancel</button>
+          </form>
+          <div class="row catrow"><input id="newCat" placeholder="New category"><button class="ghost" id="addCat">Add</button></div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:1rem"><h2 style="margin:0">Transactions</h2><button class="ghost" id="exportBtn">Export to Excel (CSV)</button></div>
+          <div class="row filters">
+            <input id="search" placeholder="Search by title">
+            <select id="fCat"><option value="">All categories</option></select>
+            <input id="from" type="date" title="From date"><input id="to" type="date" title="To date">
+            <button class="ghost" id="clear">Clear</button>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Date</th><th>Title</th><th>Category</th><th style="text-align:right">Amount</th><th></th></tr></thead><tbody id="list"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEEKLY -->
+    <section id="page-weekly" hidden>
+      <div class="nav-row"><button class="ghost" id="wPrevBtn">← Previous</button><b id="wLabel"></b><button class="ghost" id="wNextBtn">Next →</button></div>
+      <div class="stats">
+        <div class="stat"><span>Week total</span><b id="wTotal">₹0</b></div>
+        <div class="stat"><span>Previous week</span><b id="wPrev">₹0</b></div>
+        <div class="stat"><span>Daily average</span><b id="wAvg">₹0</b></div>
+        <div class="stat"><span>Highest day</span><b id="wHigh" style="font-size:1.15rem">–</b></div>
+      </div>
+      <div class="card"><h2>Daily spending</h2><div class="chart-box"><canvas id="wChart"></canvas></div></div>
+      <div class="card"><h2>Day-by-day tracker</h2><div class="table-wrap"><table><tbody id="wTable"></tbody></table></div></div>
+    </section>
+
+    <!-- MONTHLY -->
+    <section id="page-monthly" hidden>
+      <div class="nav-row"><b style="min-width:0">Choose month</b><input type="month" id="mPick"></div>
+      <div class="stats">
+        <div class="stat"><span>Month total</span><b id="mTotal">₹0</b></div>
+        <div class="stat"><span>Budget used</span><b id="mBudget">–</b></div>
+        <div class="stat"><span>Daily average</span><b id="mAvg">₹0</b></div>
+        <div class="stat"><span>Top category</span><b id="mTop" style="font-size:1.15rem">–</b></div>
+      </div>
+      <div class="grid2b">
+        <div class="card"><h2>Spending per day</h2><div class="chart-box"><canvas id="mChart"></canvas></div></div>
+        <div class="card"><h2>By category</h2><div class="chart-box"><canvas id="mPie"></canvas></div></div>
+      </div>
+      <div class="card"><h2>All months</h2><div class="table-wrap"><table><tbody id="monthly"></tbody></table></div></div>
+    </section>
+
+    <!-- YEARLY -->
+    <section id="page-yearly" hidden>
+      <div class="nav-row"><b style="min-width:0">Choose year</b><select id="yPick"></select></div>
+      <div class="stats">
+        <div class="stat"><span>Year total</span><b id="yTotal">₹0</b></div>
+        <div class="stat"><span>Monthly average</span><b id="yAvg">₹0</b></div>
+        <div class="stat"><span>Highest month</span><b id="yHigh" style="font-size:1.15rem">–</b></div>
+        <div class="stat"><span>Expenses recorded</span><b id="yCount">0</b></div>
+      </div>
+      <div class="card"><h2>Month-by-month spending</h2><div class="chart-box"><canvas id="yChart"></canvas></div></div>
+      <div class="grid2b">
+        <div class="card"><h2>Year by category</h2><div class="chart-box"><canvas id="yCatChart"></canvas></div></div>
+        <div class="card"><h2>All-time by category</h2><div id="byCat"></div></div>
+      </div>
+    </section>
+
+    <!-- RECURRING -->
+    <section id="page-recurring" hidden>
+      <div class="grid2">
+        <div class="card">
+          <h2>Add recurring expense</h2>
+          <form id="recForm">
+            <input id="rTitle" placeholder="e.g. Rent, Phone recharge" required>
+            <input id="rAmount" type="number" min="1" step="1" placeholder="Amount (₹)" required>
+            <select id="rCategory" required></select>
+            <input id="rDay" type="number" min="1" max="28" placeholder="Day of month (1–28)" required>
+            <button>Save recurring expense</button>
+          </form>
+          <small>It is added to your expenses automatically every month on this day.</small>
+        </div>
+        <div class="card"><h2>Your recurring expenses</h2><div class="table-wrap"><table><tbody id="recList"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="page-profile" hidden>
+      <div class="card" style="max-width:520px"><h2>Profile settings</h2>
+        <form id="profileForm" style="flex-direction:column">
+          <input id="pName" placeholder="Name">
+          <input id="pBudget" type="number" min="0" step="100" placeholder="Monthly budget (₹)">
+          <input id="pCur" type="password" placeholder="Current password (only to change password)">
+          <input id="pNew" type="password" placeholder="New password (optional)">
+          <button>Save profile</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="api.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
